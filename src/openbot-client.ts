@@ -72,7 +72,9 @@ export class OpenBotClient {
 
     if (!response.ok) {
       const detail =
-        data && typeof data === "object" && "error" in data ? String(data.error) : explainStatus(response.status);
+        data && typeof data === "object" && "error" in data
+          ? String(data.error)
+          : explainStatus(response.status);
       throw new OpenBotApiError(response.status, detail);
     }
     return data as T;
@@ -85,7 +87,10 @@ export class OpenBotClient {
   }
 
   getDelivery(agentId: string, deliveryId: string) {
-    return this.request<Delivery>("GET", `/v1/agents/${enc(agentId)}/deliveries/${enc(deliveryId)}`);
+    return this.request<Delivery>(
+      "GET",
+      `/v1/agents/${enc(agentId)}/deliveries/${enc(deliveryId)}`,
+    );
   }
 
   getPending(agentId: string) {

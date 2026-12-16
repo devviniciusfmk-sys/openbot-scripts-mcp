@@ -33,7 +33,9 @@ export function registerReadTools(server: McpServer, ctx: ToolContext) {
         agentsAvailable: agents.length,
         mode: config.allowWrite ? "write" : "read-only",
         approvalsEnabled: config.allowApprovals,
-        agentAllowlist: config.agentAllowlist.length ? config.agentAllowlist : "all agents with Local scripts on",
+        agentAllowlist: config.agentAllowlist.length
+          ? config.agentAllowlist
+          : "all agents with Local scripts on",
       });
     }),
   );
@@ -108,7 +110,8 @@ export function registerReadTools(server: McpServer, ctx: ToolContext) {
     "get_instructions",
     {
       title: "Get agent instructions",
-      description: "Reads the agent's instruction file (AGENTS.md or CLAUDE.md). Secrets come back redacted.",
+      description:
+        "Reads the agent's instruction file (AGENTS.md or CLAUDE.md). Secrets come back redacted.",
       inputSchema: z.object({ agent: agentArg }),
       annotations: READ_ONLY,
     },
@@ -122,7 +125,8 @@ export function registerReadTools(server: McpServer, ctx: ToolContext) {
     "list_routines",
     {
       title: "List routines",
-      description: "Lists an agent's routines with schedule, timezone and whether each one is active.",
+      description:
+        "Lists an agent's routines with schedule, timezone and whether each one is active.",
       inputSchema: z.object({ agent: agentArg }),
       annotations: READ_ONLY,
     },

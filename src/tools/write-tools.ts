@@ -56,7 +56,12 @@ export function registerWriteTools(server: McpServer, ctx: ToolContext) {
         wait: z.boolean().optional(),
         timeoutSeconds: z.number().int().positive().max(MAX_WAIT_SECONDS).optional(),
       }),
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
     },
     safely(async ({ agent, text, clientMessageId, wait, timeoutSeconds }) => {
       const found = await resolveAgent(client, config.agentAllowlist, agent);
@@ -73,7 +78,12 @@ export function registerWriteTools(server: McpServer, ctx: ToolContext) {
             timeoutMs: (timeoutSeconds ?? config.defaultWaitSeconds) * 1000,
             ...ctx.waitOverrides,
           });
-          return ok({ clientMessageId: key, messageId: receipt.messageId, deliveryId: delivery.id, ...outcome });
+          return ok({
+            clientMessageId: key,
+            messageId: receipt.messageId,
+            deliveryId: delivery.id,
+            ...outcome,
+          });
         },
         { clientMessageId: key },
       );
@@ -90,10 +100,19 @@ export function registerWriteTools(server: McpServer, ctx: ToolContext) {
       inputSchema: z.object({
         agent: agentArg,
         routine: z.string().min(1).describe("Routine id or name."),
-        payload: z.string().max(4_000).optional().describe("Extra event text the agent reads as data."),
+        payload: z
+          .string()
+          .max(4_000)
+          .optional()
+          .describe("Extra event text the agent reads as data."),
         waitId: z.string().min(1).optional().describe("Wakes only this open wait of the agent."),
       }),
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: false,
+      },
     },
     safely(async ({ agent, routine, payload, waitId }) => {
       const found = await resolveAgent(client, config.agentAllowlist, agent);
@@ -114,7 +133,12 @@ export function registerWriteTools(server: McpServer, ctx: ToolContext) {
       title: "Pause or resume routine",
       description: "Pauses (active: false) or resumes (active: true) one of the agent's routines.",
       inputSchema: z.object({ agent: agentArg, routine: z.string().min(1), active: z.boolean() }),
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
     },
     safely(async ({ agent, routine, active }) => {
       const found = await resolveAgent(client, config.agentAllowlist, agent);
@@ -141,7 +165,12 @@ export function registerWriteTools(server: McpServer, ctx: ToolContext) {
         requestId: z.string().min(1),
         answers: z.record(z.string(), z.array(z.string()).min(1)),
       }),
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: false,
+      },
     },
     safely(async ({ agent, requestId, answers }) => {
       const found = await resolveAgent(client, config.agentAllowlist, agent);
@@ -159,11 +188,18 @@ export function registerWriteTools(server: McpServer, ctx: ToolContext) {
         "Same as New chat in OpenBot: the agent forgets the conversation, but keeps its setup, tools and memories. " +
         "Fails with 409 while the agent is busy.",
       inputSchema: z.object({ agent: agentArg }),
-      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: true,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
     },
     safely(async ({ agent }) => {
       const found = await resolveAgent(client, config.agentAllowlist, agent);
-      return audited(ctx, "clear_context", found.id, async () => ok(await client.clearContext(found.id)));
+      return audited(ctx, "clear_context", found.id, async () =>
+        ok(await client.clearContext(found.id)),
+      );
     }),
   );
 
@@ -182,7 +218,12 @@ export function registerWriteTools(server: McpServer, ctx: ToolContext) {
         requestId: z.string().min(1),
         decision: z.enum(["accept", "decline"]),
       }),
-      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: true,
+        idempotentHint: false,
+        openWorldHint: false,
+      },
     },
     safely(async ({ agent, requestId, decision }) => {
       const found = await resolveAgent(client, config.agentAllowlist, agent);

@@ -13,5 +13,14 @@ export function audit(
   outcome: "ok" | "error",
   extra: Record<string, string | number | boolean | null> = {},
 ) {
-  sink(JSON.stringify({ at: new Date().toISOString(), event: "openbot.write", tool, agentId, outcome, ...extra }));
+  sink(
+    JSON.stringify({
+      at: new Date().toISOString(),
+      event: "openbot.write",
+      tool,
+      agentId,
+      outcome,
+      ...extra,
+    }),
+  );
 }

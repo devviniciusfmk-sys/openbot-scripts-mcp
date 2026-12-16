@@ -1,5 +1,5 @@
-import { OpenBotNotRunningError } from "./automation-files.js";
 import { AgentLookupError } from "./agents.js";
+import { OpenBotNotRunningError } from "./automation-files.js";
 import { OpenBotApiError } from "./openbot-client.js";
 
 export interface ToolResult {

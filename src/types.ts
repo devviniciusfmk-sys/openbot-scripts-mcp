@@ -14,13 +14,7 @@ export interface AgentSummary {
 }
 
 export type DeliveryStatus =
-  | "queued"
-  | "starting"
-  | "running"
-  | "completed"
-  | "failed"
-  | "interrupted"
-  | "cancelled";
+  "queued" | "starting" | "running" | "completed" | "failed" | "interrupted" | "cancelled";
 
 export const FINAL_STATUSES: ReadonlySet<DeliveryStatus> = new Set([
   "completed",

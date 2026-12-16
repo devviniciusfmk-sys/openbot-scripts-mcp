@@ -17,7 +17,9 @@ const defaultSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(r
 
 function hasPending(pending: Pending): boolean {
   return (
-    pending.prompts.length > 0 || pending.approvals.length > 0 || pending.browserTakeovers.length > 0
+    pending.prompts.length > 0 ||
+    pending.approvals.length > 0 ||
+    pending.browserTakeovers.length > 0
   );
 }
 

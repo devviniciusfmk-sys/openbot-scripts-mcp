@@ -17,7 +17,8 @@ export function defaultAutomationDir(
   home: string = homedir(),
 ): string {
   if (env.OPENBOT_AUTOMATION_DIR) return env.OPENBOT_AUTOMATION_DIR;
-  if (platform === "darwin") return join(home, "Library", "Application Support", "OpenBot", "automation");
+  if (platform === "darwin")
+    return join(home, "Library", "Application Support", "OpenBot", "automation");
   if (platform === "win32") {
     const appData = env.APPDATA ?? join(home, "AppData", "Roaming");
     return join(appData, "OpenBot", "automation");
