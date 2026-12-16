@@ -10,7 +10,7 @@ An MCP server that lets Claude Code, Claude Desktop or any MCP client talk to
 
 ![demo](docs/screenshots/demo.png)
 
-## Why I built it
+## The problem
 
 I run a team of OpenBot agents on a server. I wanted my coding assistant to check
 on them: who is waiting for an answer, what a routine does, what an agent replied.
@@ -24,6 +24,11 @@ it's still limited to the agents I list, with a separate switch for approvals.
 *Server Settings > MCP access*, with per-key scopes. There is also a community
 [openbot-mcp](https://github.com/mevlabs-xyz/openbot-mcp). Pick this one if you
 want something small, local, safe by default and easy to read in one sitting.
+
+## Stack
+
+TypeScript 7, Node 20+, the official MCP SDK v2 (`@modelcontextprotocol/server`), Zod 4,
+Vitest 5 and Biome. No other runtime dependencies.
 
 ## What it can do
 
@@ -52,7 +57,7 @@ want something small, local, safe by default and easy to read in one sitting.
 
 Agents can be named by id or by name (case ignored).
 
-## Quick start
+## Run it
 
 You need Node 20+ and OpenBot running on the **same machine, as the same OS user**.
 Turn on **Local scripts** for each agent you want to reach:
@@ -112,7 +117,7 @@ The default folder is `~/.config/OpenBot/automation` on Linux,
 `~/Library/Application Support/OpenBot/automation` on macOS and
 `%APPDATA%\OpenBot\automation` on Windows.
 
-## How it works
+## Architecture
 
 ```mermaid
 flowchart LR
@@ -124,7 +129,7 @@ flowchart LR
 
 The server never opens a port. On every call it reads the `url` and `token` files
 (OpenBot changes them on each restart) and calls the API on `127.0.0.1`.
-More detail and the reasons behind each choice: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+More detail in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and the reasons behind each choice in [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Safety
 
@@ -141,7 +146,7 @@ default, owner-only approvals can't be answered from scripts, and secret
 questions and browser takeovers must be finished inside OpenBot.
 See [SECURITY.md](SECURITY.md).
 
-## Development
+## Tests
 
 ```bash
 npm test          # vitest, 34 tests against a fake OpenBot listener
@@ -156,6 +161,16 @@ The fake listener in `tests/support/fake-openbot.ts` follows OpenBot's
 [automation docs](https://github.com/nightly-labs/openbot/blob/main/docs/automation.md),
 including the `Origin`/`Host` check, retry keys and `409` for expired requests.
 CI runs on Linux, macOS and Windows.
+
+## How I built it
+
+- I read OpenBot's official [Local scripts docs](https://github.com/nightly-labs/openbot/blob/main/docs/automation.md)
+  and the listener source (`src/main/automation-server.ts`) to confirm every route and error shape,
+  instead of trusting blog posts.
+- I wrote it with Claude Code as my coding agent. I set the scope: read-only first, writes behind
+  locks, nothing published without tests. A different model does the code review, as in [AGENTS.md](AGENTS.md).
+- Tests run against a fake listener built from the docs. The real-OpenBot check (`npm run smoke`)
+  is still on the roadmap.
 
 ## Roadmap
 

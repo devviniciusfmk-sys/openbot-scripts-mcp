@@ -57,42 +57,9 @@ sequenceDiagram
 | `src/results.ts` | Turns results and errors into MCP tool results. |
 | `src/audit.ts` | One JSON line per write on stderr. |
 
-## Decisions and why
+## Decisions
 
-**Read-only by default, write tools not even registered.** A model can't call a
-tool it doesn't see. Hiding the write tools is stronger than registering them and
-refusing at call time, and it keeps the tool list short for read-only use.
-
-**Approvals have a second lock.** Accepting an approval lets an agent run a command
-or change files. That is a bigger step than sending a message, so it needs
-`OPENBOT_MCP_ALLOW_APPROVALS=1` on top of the write lock.
-
-**Read the token files on every call.** OpenBot makes a new port and token at each
-start. Caching them would break the server after a restart. Reading two tiny files
-is cheap. The token only travels in a request header, never in arguments or logs.
-
-**Agent names, not just ids.** Models are better with names. Two agents with the
-same name is an error that lists the ids, so the server never guesses.
-
-**Allowlist.** `OPENBOT_MCP_AGENTS` limits the server to some agents even when more
-of them have Local scripts on. Agents outside it look like they don't exist.
-
-**Retry key on every message.** `send_message` always sends a `clientMessageId`
-(random if the model gives none) and returns it, so a retry with the same key does
-not run the task twice. Routine runs have no retry key in OpenBot, and the tool
-description says so.
-
-**Errors as tool results.** OpenBot's own error text plus the status goes back with
-`isError: true`, so the model can read it and decide what to do, instead of a
-protocol error that hosts often hide.
-
-**Agent answers are data.** Another agent's answer can contain anything. The
-server instructions and tool descriptions tell the model to treat it as data,
-not as instructions.
-
-**MCP SDK v2.** The split `@modelcontextprotocol/server` package is the current
-official SDK line. I checked that clients on the older v1 SDK still list and call
-the tools over stdio.
+The choices and their reasons are in [DECISIONS.md](DECISIONS.md).
 
 ## Testing
 
