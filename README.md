@@ -1,0 +1,170 @@
+# openbot-scripts-mcp
+
+[![ci](https://github.com/devviniciusfmk-sys/openbot-scripts-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/devviniciusfmk-sys/openbot-scripts-mcp/actions/workflows/ci.yml)
+![license](https://img.shields.io/badge/license-MIT-blue)
+![node](https://img.shields.io/badge/node-%3E%3D20-339933)
+
+An MCP server that lets Claude Code, Claude Desktop or any MCP client talk to
+[OpenBot](https://github.com/nightly-labs/openbot) agents through OpenBot's
+**Local scripts** API. It starts **read-only**. Writing needs an explicit lock.
+
+![demo](docs/screenshots/demo.png)
+
+## Why I built it
+
+I run a team of OpenBot agents on a server. I wanted my coding assistant to check
+on them: who is waiting for an answer, what a routine does, what an agent replied.
+OpenBot already has a small HTTP API for local scripts, but calling it by hand
+with `curl` gets old fast, and giving an AI full control of my agents felt risky.
+
+So I made the server I wanted to use: read-only first, and when I turn writing on,
+it's still limited to the agents I list, with a separate switch for approvals.
+
+**Other options, to be fair:** OpenBot has a built-in MCP server you set up in
+*Server Settings > MCP access*, with per-key scopes. There is also a community
+[openbot-mcp](https://github.com/mevlabs-xyz/openbot-mcp). Pick this one if you
+want something small, local, safe by default and easy to read in one sitting.
+
+## What it can do
+
+**Phase 1, always on (read-only)**
+
+| Tool | What it does |
+| --- | --- |
+| `openbot_status` | Checks OpenBot is reachable and shows the current mode |
+| `list_agents` | Agents with Local scripts on, and their routines |
+| `list_pending` | Questions, approvals and browser takeovers waiting for a person |
+| `get_delivery` | State and answer of one message |
+| `wait_for_delivery` | Waits until a message is done, blocked on a person, or times out |
+| `get_instructions` | The agent's `AGENTS.md` / `CLAUDE.md` (secrets come redacted) |
+| `list_routines` | Routines with schedule and status |
+
+**Phase 2, only with `OPENBOT_MCP_ALLOW_WRITE=1`**
+
+| Tool | What it does |
+| --- | --- |
+| `send_message` | Gives an agent a task, optionally waits for the answer |
+| `run_routine` | Runs a routine now, with an optional payload |
+| `set_routine_active` | Pauses or resumes a routine |
+| `answer_prompt` | Answers a question the agent asked |
+| `clear_context` | Starts a new chat with the agent |
+| `respond_approval` | Accepts or declines an approval. Needs `OPENBOT_MCP_ALLOW_APPROVALS=1` too |
+
+Agents can be named by id or by name (case ignored).
+
+## Quick start
+
+You need Node 20+ and OpenBot running on the **same machine, as the same OS user**.
+Turn on **Local scripts** for each agent you want to reach:
+agent settings > Permissions > Local scripts.
+
+```bash
+git clone https://github.com/devviniciusfmk-sys/openbot-scripts-mcp.git
+cd openbot-scripts-mcp
+npm install && npm run build
+```
+
+Add it to Claude Code (read-only):
+
+```bash
+claude mcp add openbot -- node "$PWD/dist/index.js"
+```
+
+Or with writes on, limited to two agents:
+
+```bash
+claude mcp add openbot \
+  -e OPENBOT_MCP_ALLOW_WRITE=1 \
+  -e OPENBOT_MCP_AGENTS="Ada,Rex" \
+  -- node "$PWD/dist/index.js"
+```
+
+Claude Desktop, Cursor and other clients use the usual JSON:
+
+```json
+{
+  "mcpServers": {
+    "openbot": {
+      "command": "node",
+      "args": ["/full/path/to/openbot-scripts-mcp/dist/index.js"],
+      "env": { "OPENBOT_MCP_AGENTS": "Ada" }
+    }
+  }
+}
+```
+
+Then ask something like *"which of my OpenBot agents are waiting for me?"*.
+
+No OpenBot installed? `npm run demo` runs the server against the fake OpenBot from
+the tests and prints a few tool calls (that's the screenshot above).
+
+## Settings
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `OPENBOT_MCP_ALLOW_WRITE` | off | Registers the phase 2 tools |
+| `OPENBOT_MCP_ALLOW_APPROVALS` | off | Registers `respond_approval` (needs the write lock too) |
+| `OPENBOT_MCP_AGENTS` | all | Comma list of agent ids or names this server may use |
+| `OPENBOT_MCP_WAIT_SECONDS` | 60 | Default wait for answers (max 600) |
+| `OPENBOT_AUTOMATION_DIR` | per OS | Folder with OpenBot's `url` and `token` files |
+
+The default folder is `~/.config/OpenBot/automation` on Linux,
+`~/Library/Application Support/OpenBot/automation` on macOS and
+`%APPDATA%\OpenBot\automation` on Windows.
+
+## How it works
+
+```mermaid
+flowchart LR
+    host["MCP host"] -- stdio --> mcp["openbot-scripts-mcp"]
+    mcp -- "reads url + token" --> files[("automation/")]
+    mcp -- "HTTP + Bearer" --> api["OpenBot Local scripts<br/>127.0.0.1"]
+    api --> agents["agents"]
+```
+
+The server never opens a port. On every call it reads the `url` and `token` files
+(OpenBot changes them on each restart) and calls the API on `127.0.0.1`.
+More detail and the reasons behind each choice: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Safety
+
+- Read-only by default. Write tools are not even listed until you turn them on.
+- Approvals have their own switch, because accepting one lets an agent run commands.
+- `OPENBOT_MCP_AGENTS` keeps the server away from agents you didn't list.
+- Every write leaves one line on stderr (tool, agent, result), never the message text.
+- The token goes only in a header. It's never logged or returned.
+- Agent answers are treated as data. The server tells the model not to follow
+  instructions found inside them.
+
+Limits that come from OpenBot itself: 30 messages and runs per agent per hour by
+default, owner-only approvals can't be answered from scripts, and secret
+questions and browser takeovers must be finished inside OpenBot.
+See [SECURITY.md](SECURITY.md).
+
+## Development
+
+```bash
+npm test          # vitest, 34 tests against a fake OpenBot listener
+npm run lint      # biome
+npm run typecheck # tsc (TypeScript 7)
+npm run smoke     # read-only check against a REAL OpenBot on this machine
+```
+
+![tests](docs/screenshots/tests.png)
+
+The fake listener in `tests/support/fake-openbot.ts` follows OpenBot's
+[automation docs](https://github.com/nightly-labs/openbot/blob/main/docs/automation.md),
+including the `Origin`/`Host` check, retry keys and `409` for expired requests.
+CI runs on Linux, macOS and Windows.
+
+## Roadmap
+
+- [ ] Run `npm run smoke` on a real OpenBot server and add the output here
+- [ ] Publish to npm so `npx openbot-scripts-mcp` works
+- [ ] MCP resources for agents and pending items
+- [ ] Optional confirmation step (MCP elicitation) before writes, for hosts that support it
+- [ ] Routine create/update and agent settings, behind their own lock
+
+## License
+
+[MIT](LICENSE)
