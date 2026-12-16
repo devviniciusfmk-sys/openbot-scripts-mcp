@@ -184,7 +184,7 @@ See [SECURITY.md](SECURITY.md).
 ## Tests
 
 ```bash
-npm test          # vitest, 47 tests against a fake OpenBot listener
+npm test          # vitest, 49 tests against a fake OpenBot listener
 npm run lint      # biome
 npm run typecheck # tsc (TypeScript 7)
 npm run smoke     # read-only check against a REAL OpenBot on this machine
