@@ -7,7 +7,9 @@ const openbot = await new FakeOpenBot().start();
 openbot.addAgent({
   id: "agent-7f3a",
   name: "Ada",
-  routines: [{ id: "routine-1", name: "Nightly tests", instruction: "Run the test suite", active: true }],
+  routines: [
+    { id: "routine-1", name: "Nightly tests", instruction: "Run the test suite", active: true },
+  ],
 });
 openbot.addAgent({ id: "agent-91c2", name: "Rex" });
 openbot.answer = "Ran 128 tests: 128 passed, 0 failed.";
@@ -22,7 +24,12 @@ console.log(bold("Tools:"), (await client.listTools()).tools.map((t) => t.name).
 
 await call(client, "openbot_status");
 await call(client, "list_agents");
-await call(client, "send_message", { agent: "ada", text: "Run the tests", wait: true, clientMessageId: "demo-1" });
+await call(client, "send_message", {
+  agent: "ada",
+  text: "Run the tests",
+  wait: true,
+  clientMessageId: "demo-1",
+});
 await call(client, "list_pending", { agent: "Rex" });
 
 await client.close();

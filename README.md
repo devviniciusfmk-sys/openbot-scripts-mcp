@@ -21,7 +21,7 @@ So I made the server I wanted to use: read-only first, and when I turn writing o
 it's still limited to the agents I list, with a separate switch for approvals.
 
 **Other options, to be fair:** OpenBot has a built-in MCP server you set up in
-*Server Settings > MCP access*, with per-key scopes. There is also a community
+_Server Settings > MCP access_, with per-key scopes. There is also a community
 [openbot-mcp](https://github.com/mevlabs-xyz/openbot-mcp). Pick this one if you
 want something small, local, safe by default and easy to read in one sitting.
 
@@ -34,26 +34,26 @@ Vitest 5 and Biome. No other runtime dependencies.
 
 **Phase 1, always on (read-only)**
 
-| Tool | What it does |
-| --- | --- |
-| `openbot_status` | Checks OpenBot is reachable and shows the current mode |
-| `list_agents` | Agents with Local scripts on, and their routines |
-| `list_pending` | Questions, approvals and browser takeovers waiting for a person |
-| `get_delivery` | State and answer of one message |
+| Tool                | What it does                                                     |
+| ------------------- | ---------------------------------------------------------------- |
+| `openbot_status`    | Checks OpenBot is reachable and shows the current mode           |
+| `list_agents`       | Agents with Local scripts on, and their routines                 |
+| `list_pending`      | Questions, approvals and browser takeovers waiting for a person  |
+| `get_delivery`      | State and answer of one message                                  |
 | `wait_for_delivery` | Waits until a message is done, blocked on a person, or times out |
-| `get_instructions` | The agent's `AGENTS.md` / `CLAUDE.md` (secrets come redacted) |
-| `list_routines` | Routines with schedule and status |
+| `get_instructions`  | The agent's `AGENTS.md` / `CLAUDE.md` (secrets come redacted)    |
+| `list_routines`     | Routines with schedule and status                                |
 
 **Phase 2, only with `OPENBOT_MCP_ALLOW_WRITE=1`**
 
-| Tool | What it does |
-| --- | --- |
-| `send_message` | Gives an agent a task, optionally waits for the answer |
-| `run_routine` | Runs a routine now, with an optional payload |
-| `set_routine_active` | Pauses or resumes a routine |
-| `answer_prompt` | Answers a question the agent asked |
-| `clear_context` | Starts a new chat with the agent |
-| `respond_approval` | Accepts or declines an approval. Needs `OPENBOT_MCP_ALLOW_APPROVALS=1` too |
+| Tool                 | What it does                                                               |
+| -------------------- | -------------------------------------------------------------------------- |
+| `send_message`       | Gives an agent a task, optionally waits for the answer                     |
+| `run_routine`        | Runs a routine now, with an optional payload                               |
+| `set_routine_active` | Pauses or resumes a routine                                                |
+| `answer_prompt`      | Answers a question the agent asked                                         |
+| `clear_context`      | Starts a new chat with the agent                                           |
+| `respond_approval`   | Accepts or declines an approval. Needs `OPENBOT_MCP_ALLOW_APPROVALS=1` too |
 
 Agents can be named by id or by name (case ignored).
 
@@ -98,20 +98,20 @@ Claude Desktop, Cursor and other clients use the usual JSON:
 }
 ```
 
-Then ask something like *"which of my OpenBot agents are waiting for me?"*.
+Then ask something like _"which of my OpenBot agents are waiting for me?"_.
 
 No OpenBot installed? `npm run demo` runs the server against the fake OpenBot from
 the tests and prints a few tool calls (that's the screenshot above).
 
 ## Settings
 
-| Variable | Default | What it does |
-| --- | --- | --- |
-| `OPENBOT_MCP_ALLOW_WRITE` | off | Registers the phase 2 tools |
-| `OPENBOT_MCP_ALLOW_APPROVALS` | off | Registers `respond_approval` (needs the write lock too) |
-| `OPENBOT_MCP_AGENTS` | all | Comma list of agent ids or names this server may use |
-| `OPENBOT_MCP_WAIT_SECONDS` | 60 | Default wait for answers (max 600) |
-| `OPENBOT_AUTOMATION_DIR` | per OS | Folder with OpenBot's `url` and `token` files |
+| Variable                      | Default | What it does                                            |
+| ----------------------------- | ------- | ------------------------------------------------------- |
+| `OPENBOT_MCP_ALLOW_WRITE`     | off     | Registers the phase 2 tools                             |
+| `OPENBOT_MCP_ALLOW_APPROVALS` | off     | Registers `respond_approval` (needs the write lock too) |
+| `OPENBOT_MCP_AGENTS`          | all     | Comma list of agent ids or names this server may use    |
+| `OPENBOT_MCP_WAIT_SECONDS`    | 60      | Default wait for answers (max 600)                      |
+| `OPENBOT_AUTOMATION_DIR`      | per OS  | Folder with OpenBot's `url` and `token` files           |
 
 The default folder is `~/.config/OpenBot/automation` on Linux,
 `~/Library/Application Support/OpenBot/automation` on macOS and

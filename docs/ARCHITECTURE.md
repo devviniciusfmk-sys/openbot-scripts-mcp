@@ -44,18 +44,18 @@ sequenceDiagram
 
 ## Modules
 
-| File | Job |
-| --- | --- |
-| `src/index.ts` | Entry point. Loads config, builds the server, connects stdio. |
-| `src/config.ts` | Reads env vars. Everything that changes behaviour lives here. |
-| `src/automation-files.ts` | Finds OpenBot's `automation/` folder per OS and reads `url` + `token`. |
-| `src/openbot-client.ts` | Thin typed wrapper over each documented route. Maps HTTP errors to `OpenBotApiError`. |
-| `src/agents.ts` | Agent and routine lookup by id or name, plus the allowlist. |
-| `src/wait.ts` | Polling with backoff (1s up to 5s) for a delivery. |
-| `src/tools/read-tools.ts` | Phase 1 tools. Always registered. |
-| `src/tools/write-tools.ts` | Phase 2 tools. Only registered behind the locks. |
-| `src/results.ts` | Turns results and errors into MCP tool results. |
-| `src/audit.ts` | One JSON line per write on stderr. |
+| File                       | Job                                                                                   |
+| -------------------------- | ------------------------------------------------------------------------------------- |
+| `src/index.ts`             | Entry point. Loads config, builds the server, connects stdio.                         |
+| `src/config.ts`            | Reads env vars. Everything that changes behaviour lives here.                         |
+| `src/automation-files.ts`  | Finds OpenBot's `automation/` folder per OS and reads `url` + `token`.                |
+| `src/openbot-client.ts`    | Thin typed wrapper over each documented route. Maps HTTP errors to `OpenBotApiError`. |
+| `src/agents.ts`            | Agent and routine lookup by id or name, plus the allowlist.                           |
+| `src/wait.ts`              | Polling with backoff (1s up to 5s) for a delivery.                                    |
+| `src/tools/read-tools.ts`  | Phase 1 tools. Always registered.                                                     |
+| `src/tools/write-tools.ts` | Phase 2 tools. Only registered behind the locks.                                      |
+| `src/results.ts`           | Turns results and errors into MCP tool results.                                       |
+| `src/audit.ts`             | One JSON line per write on stderr.                                                    |
 
 ## Decisions
 
