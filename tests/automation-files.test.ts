@@ -14,7 +14,7 @@ describe("defaultAutomationDir", () => {
       "/home/ana/.config/OpenBot/automation",
     );
     expect(defaultAutomationDir("darwin", {}, "/Users/ana")).toBe(
-      "/Users/ana/Library/Application Support/OpenBot/automation",
+      join("/Users/ana", "Library", "Application Support", "OpenBot", "automation"),
     );
     expect(
       defaultAutomationDir("win32", { APPDATA: "C:/Users/ana/AppData/Roaming" }, "C:/Users/ana"),
