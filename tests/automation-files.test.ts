@@ -11,7 +11,7 @@ import {
 describe("defaultAutomationDir", () => {
   it("follows the folders from OpenBot's docs", () => {
     expect(defaultAutomationDir("linux", {}, "/home/ana")).toBe(
-      "/home/ana/.config/OpenBot/automation",
+      join("/home/ana", ".config", "OpenBot", "automation"),
     );
     expect(defaultAutomationDir("darwin", {}, "/Users/ana")).toBe(
       join("/Users/ana", "Library", "Application Support", "OpenBot", "automation"),
