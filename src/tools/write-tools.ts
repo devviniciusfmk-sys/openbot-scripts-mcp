@@ -59,7 +59,7 @@ export function registerWriteTools(server: McpServer, ctx: ToolContext) {
       annotations: {
         readOnlyHint: false,
         destructiveHint: false,
-        idempotentHint: true,
+        idempotentHint: false,
         openWorldHint: false,
       },
     },
