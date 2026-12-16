@@ -39,6 +39,32 @@ export class OpenBotNotRunningError extends Error {
 }
 
 /**
+ * OpenBot only listens on http://127.0.0.1:<port>. Anything else in the `url`
+ * file (another host, userinfo, a path, https, no port) is refused, so the
+ * token is never sent somewhere else. Returns null when the url is not exactly that.
+ */
+export function loopbackBaseUrl(raw: string): string | null {
+  let parsed: URL;
+  try {
+    parsed = new URL(raw.trim());
+  } catch {
+    return null;
+  }
+  const port = Number(parsed.port);
+  const onlyOrigin =
+    parsed.protocol === "http:" &&
+    parsed.hostname === "127.0.0.1" &&
+    Number.isInteger(port) &&
+    port > 0 &&
+    parsed.username === "" &&
+    parsed.password === "" &&
+    (parsed.pathname === "/" || parsed.pathname === "") &&
+    parsed.search === "" &&
+    parsed.hash === "";
+  return onlyOrigin ? `http://127.0.0.1:${port}` : null;
+}
+
+/**
  * Reads the files on every call. OpenBot picks a new port and token on each
  * start, so caching them would break after a restart.
  */
@@ -48,8 +74,8 @@ export async function readConnection(dir: string): Promise<Connection> {
       readFile(join(dir, "url"), "utf8"),
       readFile(join(dir, "token"), "utf8"),
     ]);
-    const baseUrl = url.trim().replace(/\/+$/, "");
-    if (!baseUrl.startsWith("http://127.0.0.1:") || !token.trim()) throw new Error("bad files");
+    const baseUrl = loopbackBaseUrl(url);
+    if (!baseUrl || !token.trim()) throw new Error("bad files");
     return { baseUrl, token: token.trim() };
   } catch {
     throw new OpenBotNotRunningError(dir);
