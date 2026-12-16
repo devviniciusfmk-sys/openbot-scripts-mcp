@@ -102,7 +102,41 @@ Claude Desktop, Cursor and other clients use the usual JSON:
 Then ask something like _"which of my OpenBot agents are waiting for me?"_.
 
 No OpenBot installed? `npm run demo` runs the server against the fake OpenBot from
-the tests and prints a few tool calls (that's the screenshot above).
+the tests and prints a few tool calls (that's the screenshot above). Ada and Rex are
+made-up agents. This is the real output, with the `list_agents` call cut for length:
+
+```text
+Fake OpenBot listening; write lock ON, approvals lock OFF, allowlist = Ada
+
+Tools: openbot_status, list_agents, get_delivery, wait_for_delivery, list_pending, get_instructions, list_routines, send_message, run_routine, set_routine_active, answer_prompt, clear_context
+
+✓ openbot_status {}
+   {
+     "reachable": true,
+     "agentsAvailable": 1,
+     "mode": "write",
+     "approvalsEnabled": false,
+     "agentAllowlist": [
+       "Ada"
+     ]
+   }
+✓ send_message {"agent":"ada","text":"Run the tests","wait":true,"clientMessageId":"demo-1"}
+   {
+     "clientMessageId": "demo-1",
+     "messageId": "message-1",
+     "deliveryId": "delivery-1",
+     "state": "done",
+     "delivery": {
+       "id": "delivery-1",
+       "status": "completed",
+       "turnId": "turn-1",
+       "error": null,
+       "answer": "Ran 128 tests: 128 passed, 0 failed."
+     }
+   }
+✗ list_pending {"agent":"Rex"}
+   No agent "Rex" is available. It needs Local scripts on and must be listed in OPENBOT_MCP_AGENTS. Call list_agents to see the options.
+```
 
 ## Settings
 
