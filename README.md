@@ -215,6 +215,10 @@ CI runs on Linux, macOS and Windows.
 - [ ] Optional confirmation step (MCP elicitation) before writes, for hosts that support it
 - [ ] Routine create/update and agent settings, behind their own lock
 
+## Contact
+
+Vinicius Fernandes · vinicius@ambern.dev · issues and pull requests are welcome.
+
 ## License
 
 [MIT](LICENSE)
