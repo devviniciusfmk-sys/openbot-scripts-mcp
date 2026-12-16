@@ -169,12 +169,12 @@ CI runs on Linux, macOS and Windows.
   instead of trusting blog posts.
 - I wrote it with Claude Code as my coding agent. I set the scope: read-only first, writes behind
   locks, nothing published without tests. A different model does the code review, as in [AGENTS.md](AGENTS.md).
-- Tests run against a fake listener built from the docs. The real-OpenBot check (`npm run smoke`)
-  is still on the roadmap.
+- Tests run against a fake listener built from the docs. On 2026-12-16 a separate QA agent ran
+  `npm run smoke` on my real OpenBot 0.90.0 server (read-only): it reached OpenBot, listed 3 agents,
+  and every route answered as the docs say.
 
 ## Roadmap
 
-- [ ] Run `npm run smoke` on a real OpenBot server and add the output here
 - [ ] Publish to npm so `npx openbot-scripts-mcp` works
 - [ ] MCP resources for agents and pending items
 - [ ] Optional confirmation step (MCP elicitation) before writes, for hosts that support it
