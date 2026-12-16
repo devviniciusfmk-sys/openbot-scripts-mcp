@@ -17,17 +17,18 @@ on them: who is waiting for an answer, what a routine does, what an agent replie
 OpenBot already has a small HTTP API for local scripts, but calling it by hand
 with `curl` gets old fast, and giving an AI full control of my agents felt risky.
 
-So I made the server I wanted to use: read-only first, and when I turn writing on,
-it's still limited to the agents I list, with a separate switch for approvals.
+So I made the server I wanted to use: it starts in read-only mode. When I turn writing on,
+I can limit it to the agents I list in `OPENBOT_MCP_AGENTS`, and approvals have a separate switch.
+If that list is empty, writes work on every agent that has Local scripts on.
 
 **Other options, to be fair:** OpenBot has a built-in MCP server you set up in
 _Server Settings > MCP access_, with per-key scopes. There is also a community
-[openbot-mcp](https://github.com/mevlabs-xyz/openbot-mcp). Pick this one if you
-want something small, local, safe by default and easy to read in one sitting.
+openbot-mcp listed on [LobeHub](https://lobehub.com/mcp/mevlabs-xyz-openbot-mcp).
+This one is small, runs locally and starts in read-only mode.
 
 ## Stack
 
-TypeScript 7, Node 20+, the official MCP SDK v2 (`@modelcontextprotocol/server`), Zod 4,
+TypeScript 7, Node 20+ to run (22.12+ to develop and test), the official MCP SDK v2 (`@modelcontextprotocol/server`), Zod 4,
 Vitest 5 and Biome. No other runtime dependencies.
 
 ## What it can do
@@ -59,7 +60,7 @@ Agents can be named by id or by name (case ignored).
 
 ## Run it
 
-You need Node 20+ and OpenBot running on the **same machine, as the same OS user**.
+You need Node 20+ (22.12+ if you want to run the tests) and OpenBot running on the **same machine, as the same OS user**.
 Turn on **Local scripts** for each agent you want to reach:
 agent settings > Permissions > Local scripts.
 
@@ -105,13 +106,13 @@ the tests and prints a few tool calls (that's the screenshot above).
 
 ## Settings
 
-| Variable                      | Default | What it does                                            |
-| ----------------------------- | ------- | ------------------------------------------------------- |
-| `OPENBOT_MCP_ALLOW_WRITE`     | off     | Registers the phase 2 tools                             |
-| `OPENBOT_MCP_ALLOW_APPROVALS` | off     | Registers `respond_approval` (needs the write lock too) |
-| `OPENBOT_MCP_AGENTS`          | all     | Comma list of agent ids or names this server may use    |
-| `OPENBOT_MCP_WAIT_SECONDS`    | 60      | Default wait for answers (max 600)                      |
-| `OPENBOT_AUTOMATION_DIR`      | per OS  | Folder with OpenBot's `url` and `token` files           |
+| Variable                      | Default | What it does                                                                                                              |
+| ----------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `OPENBOT_MCP_ALLOW_WRITE`     | off     | Registers the phase 2 tools                                                                                               |
+| `OPENBOT_MCP_ALLOW_APPROVALS` | off     | Registers `respond_approval` (needs the write lock too)                                                                   |
+| `OPENBOT_MCP_AGENTS`          | all     | Comma list of agent ids or names this server may use. Empty means every agent with Local scripts on, for reads and writes |
+| `OPENBOT_MCP_WAIT_SECONDS`    | 60      | Default wait for answers (max 600)                                                                                        |
+| `OPENBOT_AUTOMATION_DIR`      | per OS  | Folder with OpenBot's `url` and `token` files                                                                             |
 
 The default folder is `~/.config/OpenBot/automation` on Linux,
 `~/Library/Application Support/OpenBot/automation` on macOS and
@@ -135,7 +136,7 @@ More detail in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and the reasons beh
 
 - Read-only by default. Write tools are not even listed until you turn them on.
 - Approvals have their own switch, because accepting one lets an agent run commands.
-- `OPENBOT_MCP_AGENTS` keeps the server away from agents you didn't list.
+- `OPENBOT_MCP_AGENTS` keeps the server away from agents you didn't list. Leave it empty and every agent with Local scripts on is in reach, so set it when writes are on.
 - Every write leaves one line on stderr (tool, agent, result), never the message text.
 - The token goes only in a header. It's never logged or returned.
 - Agent answers are treated as data. The server tells the model not to follow
@@ -149,7 +150,7 @@ See [SECURITY.md](SECURITY.md).
 ## Tests
 
 ```bash
-npm test          # vitest, 34 tests against a fake OpenBot listener
+npm test          # vitest, 47 tests against a fake OpenBot listener
 npm run lint      # biome
 npm run typecheck # tsc (TypeScript 7)
 npm run smoke     # read-only check against a REAL OpenBot on this machine
