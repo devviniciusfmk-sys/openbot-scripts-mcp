@@ -4,7 +4,7 @@ import { z } from "zod";
 import { resolveAgent, resolveRoutine } from "../agents.js";
 import { audit } from "../audit.js";
 import { MAX_WAIT_SECONDS } from "../config.js";
-import { ok, safely, type ToolResult } from "../results.js";
+import { fail, ok, safely, type ToolResult } from "../results.js";
 import { waitForDelivery } from "../wait.js";
 import type { ToolContext } from "./context.js";
 
@@ -73,7 +73,12 @@ export function registerWriteTools(server: McpServer, ctx: ToolContext) {
         async () => {
           const receipt = await client.sendMessage(found.id, text, key);
           const delivery = receipt.deliveries.find((item) => item.recipientAgentId === found.id);
-          if (!wait || !delivery) return ok({ clientMessageId: key, ...receipt });
+          if (!wait) return ok({ clientMessageId: key, ...receipt });
+          if (!delivery) {
+            return fail(
+              `OpenBot queued message ${receipt.messageId} but returned no delivery for this agent, so there is nothing to wait for.`,
+            );
+          }
           const outcome = await waitForDelivery(client, found.id, delivery.id, {
             timeoutMs: (timeoutSeconds ?? config.defaultWaitSeconds) * 1000,
             ...ctx.waitOverrides,

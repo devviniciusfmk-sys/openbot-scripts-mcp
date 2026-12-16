@@ -34,6 +34,8 @@ export class FakeOpenBot {
   deliveryScript: Delivery["status"][] = ["queued", "running", "completed"];
   answer = "All tests pass.";
   forceStatus: number | null = null;
+  /** When true, message receipts come back with no deliveries. */
+  noDeliveries = false;
   private server?: Server;
   private port = 0;
   dir = "";
@@ -136,7 +138,9 @@ export class FakeOpenBot {
       });
       const receipt = {
         messageId: `message-${this.seq}`,
-        deliveries: [{ id, recipientAgentId: agent.id, status: "queued", position: 0 }],
+        deliveries: this.noDeliveries
+          ? []
+          : [{ id, recipientAgentId: agent.id, status: "queued", position: 0 }],
       };
       if (clientMessageId) this.sentKeys.set(key, receipt);
       return this.send(res, 202, receipt);

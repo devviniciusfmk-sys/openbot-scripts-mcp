@@ -83,6 +83,28 @@ describe("send_message", () => {
     expect(result.state).toBe("needs_person");
   });
 
+  it("returns the receipt when there is no delivery and no wait", async () => {
+    openbot.noDeliveries = true;
+    mcp = await connect(writeConfig());
+    const result = await mcp.client.callTool({
+      name: "send_message",
+      arguments: { agent: "Ada", text: "hi" },
+    });
+    expect(result.isError).toBeFalsy();
+    expect(jsonOf(result).deliveries).toEqual([]);
+  });
+
+  it("is an error to wait when OpenBot returned no delivery", async () => {
+    openbot.noDeliveries = true;
+    mcp = await connect(writeConfig());
+    const result = await mcp.client.callTool({
+      name: "send_message",
+      arguments: { agent: "Ada", text: "hi", wait: true },
+    });
+    expect(result.isError).toBe(true);
+    expect(textOf(result)).toMatch(/no delivery/);
+  });
+
   it("gives up waiting at the timeout but keeps the delivery id", async () => {
     openbot.deliveryScript = ["queued"];
     mcp = await connect(writeConfig());
