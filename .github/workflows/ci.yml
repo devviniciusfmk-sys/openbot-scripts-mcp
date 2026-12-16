@@ -18,7 +18,7 @@ jobs:
         node: [22]
         include:
           - os: ubuntu-latest
-            node: 20
+            node: 24
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -30,6 +30,22 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  # The server itself supports Node 20; the dev tools (Vitest 5) need 22.12+.
+  # Build with 22, then start the built server on 20 and check it answers.
+  runtime-node20:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci && npm run build
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+      - run: node scripts/check-startup.mjs
 
   docs:
     runs-on: ubuntu-latest

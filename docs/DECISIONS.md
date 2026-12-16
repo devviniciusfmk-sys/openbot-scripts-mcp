@@ -51,3 +51,8 @@ Each entry: what I decided, why, and what it costs.
 
 - **Why:** CI can't run OpenBot. The fake follows `docs/automation.md`, including the `Origin`/`Host` guard.
 - **Cost:** the fake can drift from OpenBot. `npm run smoke` on a real install catches that.
+
+## D11. Node 20 to run, Node 22.12+ to develop
+
+- **Why:** the MCP SDK runs on Node 20, but Vitest 5 needs Node 22.12+. A separate CI job builds on 22 and starts the built server on Node 20 (`scripts/check-startup.mjs`).
+- **Cost:** contributors need Node 22.12+ for tests.
