@@ -3,6 +3,7 @@
 [![ci](https://github.com/devviniciusfmk-sys/openbot-scripts-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/devviniciusfmk-sys/openbot-scripts-mcp/actions/workflows/ci.yml)
 ![license](https://img.shields.io/badge/license-MIT-blue)
 ![node](https://img.shields.io/badge/node-%3E%3D20-339933)
+[![openbot-scripts-mcp MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/devviniciusfmk-sys/openbot-scripts-mcp/badges/score.svg)](https://glama.ai/mcp/servers/devviniciusfmk-sys/openbot-scripts-mcp)
 
 An MCP server that lets Claude Code, Claude Desktop or any MCP client talk to
 [OpenBot](https://github.com/nightly-labs/openbot) agents through OpenBot's
@@ -59,6 +60,10 @@ Vitest 5 and Biome. No other runtime dependencies.
 Agents can be named by id or by name (case ignored).
 
 ## Run it
+
+Want to look before you install? The server is listed on
+[Glama](https://glama.ai/mcp/servers/devviniciusfmk-sys/openbot-scripts-mcp). There you can
+browse its tools, see the quality score and try it in the browser with MCP Inspector.
 
 You need Node 20+ (22.12+ if you want to run the tests) and OpenBot running on the **same machine, as the same OS user**.
 Turn on **Local scripts** for each agent you want to reach:
